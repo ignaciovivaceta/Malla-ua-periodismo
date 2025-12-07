@@ -1,0 +1,377 @@
+import React, { useMemo, useState } from "react";
+
+// =====================
+// CURRICULUM DATA (Editable)
+// =====================
+// Fuente base: "Malla-Periodismo-2025.pdf" entregada por el usuario.
+// Si quieres ajustar nombres/semestres/etiquetas, edita el JSON de abajo.
+
+const curriculumData = {
+  meta: {
+    career: "Periodismo",
+    degree: "Licenciatura en Comunicación Social",
+    title: "Periodista",
+    institution: "Universidad Autónoma de Chile",
+    cohorts: [2025],
+    tagsLegend: {
+      HC: "Habilidades de Comunicación",
+      TE: "Trabajo en Equipo",
+      CE: "Comportamiento Ético",
+      PC: "Pensamiento Crítico",
+      RS: "Responsabilidad Social",
+    },
+    areas: {
+      BASICA: "ÁREA DE FORMACIÓN BÁSICA",
+      PROFESIONAL: "ÁREA DE FORMACIÓN PROFESIONAL",
+      GENERAL: "ÁREA DE FORMACIÓN GENERAL",
+    },
+  },
+  semesters: [
+    {
+      n: 1,
+      cycle: "CICLO INICIAL",
+      courses: [
+        { name: "Teoría de la Comunicación", area: "BASICA", tags: ["HC", "PC"], credits: 5 },
+        { name: "Historia Política y Social de Chile", area: "BASICA", tags: ["HC", "PC"], credits: 5 },
+        { name: "Transformaciones Socioculturales Contemporáneas", area: "BASICA", tags: ["TE", "PC"], credits: 5 },
+        { name: "Redacción General", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Introducción al Periodismo y Desafíos de la Era Digital", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Electivo de Comunicación", area: "GENERAL", tags: ["CE"], credits: 3 },
+      ],
+    },
+    {
+      n: 2,
+      cycle: "CICLO INICIAL",
+      courses: [
+        { name: "Semiótica", area: "BASICA", tags: ["HC", "PC"], credits: 5 },
+        { name: "Pensamiento y Cultura Latinoamericana", area: "BASICA", tags: ["TE", "PC"], credits: 5 },
+        { name: "Narración Periodística", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Taller de Reporteo", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 6 },
+        { name: "Herramientas Digitales I", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 4 },
+        { name: "Electivo de Comunicación", area: "GENERAL", tags: ["CE"], credits: 3 },
+      ],
+    },
+    {
+      n: 3,
+      cycle: "CICLO INICIAL",
+      courses: [
+        { name: "Cultura Visual", area: "BASICA", tags: ["HC", "PC"], credits: 5 },
+        { name: "Investigación Cuantitativa", area: "BASICA", tags: ["PC"], credits: 5 },
+        { name: "Narración Escrita", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Narración Radial", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Herramientas Digitales II", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 4 },
+        { name: "Electivo de Desarrollo del Pensamiento", area: "GENERAL", tags: ["PC"], credits: 3 },
+      ],
+    },
+    {
+      n: 4,
+      cycle: "CICLO INICIAL",
+      courses: [
+        { name: "Investigación Cualitativa", area: "BASICA", tags: ["HC", "HC", "PC"], credits: 5 },
+        { name: "Marco Normativo del Periodismo", area: "BASICA", tags: ["PC"], credits: 5 },
+        { name: "Taller de Periodismo Prensa", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 6 },
+        { name: "Taller de Diseño Periodístico", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Inglés I", area: "GENERAL", tags: [], credits: 3 },
+        { name: "Electivo de Desarrollo Personal", area: "GENERAL", tags: [], credits: 3 },
+      ],
+    },
+    {
+      n: 5,
+      cycle: "CICLO INTERMEDIO",
+      courses: [
+        { name: "Periodismo de Investigación", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Narración Audiovisual", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Periodismo Fotográfico Digital", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Herramientas Digitales III", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 4 },
+        { name: "Inglés II", area: "GENERAL", tags: [], credits: 3 },
+      ],
+    },
+    {
+      n: 6,
+      cycle: "CICLO INTERMEDIO",
+      courses: [
+        { name: "Opinión Pública", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 5 },
+        { name: "Periodismo de Datos y Precisión I", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 5 },
+        { name: "Narración Gráfica", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Taller de Convergencia Digital", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 6 },
+        { name: "Organizaciones Sociales", area: "PROFESIONAL", tags: ["CE", "RS"], credits: 4 },
+        { name: "Inglés III", area: "GENERAL", tags: [], credits: 3 },
+      ],
+    },
+    {
+      n: 7,
+      cycle: "CICLO INTERMEDIO",
+      courses: [
+        { name: "Narración Interactiva", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 5 },
+        { name: "Periodismo de Datos y Precisión II", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 5 },
+        { name: "Taller de Análisis e Integración Periodística", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Comunicación Organizacional", area: "PROFESIONAL", tags: ["HC", "CE"], credits: 4 },
+        { name: "Comunicación Estratégica", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 4 },
+        { name: "Inglés IV", area: "GENERAL", tags: [], credits: 3 },
+      ],
+    },
+    {
+      n: 8,
+      cycle: "CICLO AVANZADO",
+      courses: [
+        { name: "Taller de Periodismo Televisión", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 6 },
+        { name: "Optativo de Periodismo Especializado I", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 4 },
+        { name: "Optativo de Periodismo Especializado II", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 4 },
+        { name: "Optativo de Profundización en Edición", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 4 },
+        { name: "Inglés V", area: "GENERAL", tags: [], credits: 3 },
+        { name: "Electivo de Ética", area: "GENERAL", tags: ["CE"], credits: 3 },
+      ],
+    },
+    {
+      n: 9,
+      cycle: "CICLO AVANZADO",
+      courses: [
+        { name: "Taller de Periodismo Radio", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 6 },
+        { name: "Proyecto de Título I", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 6 },
+        { name: "Optativo de Periodismo Especializado III", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 4 },
+        { name: "Formulación de Proyectos y Emprendimiento", area: "PROFESIONAL", tags: ["HC", "RS"], credits: 4 },
+        { name: "Pre-Práctica", area: "PROFESIONAL", tags: ["HC", "TE"], credits: 2 },
+        { name: "Electivo de Responsabilidad Social", area: "GENERAL", tags: ["RS"], credits: 3 },
+      ],
+    },
+    {
+      n: 10,
+      cycle: "CICLO AVANZADO",
+      courses: [
+        { name: "Proyecto de Título II", area: "PROFESIONAL", tags: ["HC", "PC"], credits: 8 },
+        { name: "Práctica Profesional", area: "PROFESIONAL", tags: ["HC", "TE", "CE", "PC", "RS"], credits: 14 },
+      ],
+    },
+  ],
+};
+
+// =====================
+// UI Helpers
+// =====================
+const AREA_BADGE = {
+  BASICA: "bg-sky-50 text-sky-700 border-sky-200",
+  PROFESIONAL: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  GENERAL: "bg-amber-50 text-amber-700 border-amber-200",
+};
+
+const TAG_COLORS = {
+  HC: "bg-neutral-100 text-neutral-800 border-neutral-200",
+  TE: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  CE: "bg-rose-50 text-rose-700 border-rose-200",
+  PC: "bg-blue-50 text-blue-700 border-blue-200",
+  RS: "bg-green-50 text-green-700 border-green-200",
+};
+
+function Badge({ className = "", children }) {
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+function CourseCard({ course, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="group w-full text-left rounded-2xl border bg-white p-3 shadow-sm hover:shadow-md transition-shadow"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h4 className="font-semibold leading-snug group-hover:underline">
+          {course.name}
+        </h4>
+        <Badge className={AREA_BADGE[course.area] || ""}>{course.area}</Badge>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {(course.tags || []).map((t) => (
+          <Badge key={t} className={TAG_COLORS[t] || ""}>{t}</Badge>
+        ))}
+        {course.credits ? (
+          <Badge className="bg-gray-50 text-gray-700 border-gray-200">{course.credits} cr</Badge>
+        ) : null}
+      </div>
+    </button>
+  );
+}
+
+function Modal({ open, onClose, children }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [q, setQ] = useState("");
+  const [area, setArea] = useState("ALL");
+  const [tag, setTag] = useState("ALL");
+  const [activeSem, setActiveSem] = useState(1);
+  const [selected, setSelected] = useState(null);
+
+  const semesters = curriculumData.semesters;
+
+  const active = useMemo(() => semesters.find((s) => s.n === activeSem), [semesters, activeSem]);
+
+  const filteredCourses = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return (active?.courses || [])
+      .filter((c) => (area === "ALL" ? true : c.area === area))
+      .filter((c) => (tag === "ALL" ? true : (c.tags || []).includes(tag)))
+      .filter((c) => (query ? c.name.toLowerCase().includes(query) : true));
+  }, [active, q, area, tag]);
+
+  // KPI: créditos por semestre (estimado)
+  const credits = useMemo(() => {
+    return (active?.courses || []).reduce((acc, c) => acc + (c.credits || 0), 0);
+  }, [active]);
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-b from-white to-slate-50 text-slate-900">
+      {/* Header */}
+      <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/80 border-b">
+        <div className="mx-auto max-w-7xl px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-bold">Malla Interactiva · {curriculumData.meta.career}</h1>
+              <p className="text-xs text-slate-600">
+                {curriculumData.meta.degree} · Título: {curriculumData.meta.title} · {curriculumData.meta.institution}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              {Object.entries(curriculumData.meta.tagsLegend).map(([k, v]) => (
+                <Badge key={k} className={TAG_COLORS[k]}>
+                  {k}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        {/* Controls */}
+        <section className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="col-span-1 md:col-span-2">
+            <label className="block text-xs font-medium text-slate-600">Buscar asignatura</label>
+            <input
+              className="mt-1 w-full rounded-xl border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-600"
+              placeholder="Ej: Periodismo de Datos, Televisión, Proyecto de Título…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600">Filtrar por área</label>
+            <select
+              className="mt-1 w-full rounded-xl border bg-white px-3 py-2"
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+            >
+              <option value="ALL">Todas</option>
+              <option value="BASICA">Formación Básica</option>
+              <option value="PROFESIONAL">Formación Profesional</option>
+              <option value="GENERAL">Formación General</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600">Filtrar por competencia</label>
+            <select
+              className="mt-1 w-full rounded-xl border bg-white px-3 py-2"
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+            >
+              <option value="ALL">Todas</option>
+              {Object.keys(curriculumData.meta.tagsLegend).map((k) => (
+                <option key={k} value={k}>
+                  {k} · {curriculumData.meta.tagsLegend[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+
+        {/* Semester selector */}
+        <nav className="mb-4 flex flex-wrap items-center gap-2">
+          {semesters.map((s) => (
+            <button
+              key={s.n}
+              onClick={() => setActiveSem(s.n)}
+              className={`rounded-2xl border px-3 py-1.5 text-sm font-medium transition-colors ${
+                activeSem === s.n
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white hover:bg-slate-100"
+              }`}
+            >
+              {s.n}º semestre
+              <span className="ml-2 text-xs text-slate-400">{s.cycle}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Stats */}
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+          <Badge className="bg-white border-slate-200">{filteredCourses.length} asignaturas</Badge>
+          <Badge className="bg-white border-slate-200">{credits} créditos (estimado)</Badge>
+        </div>
+
+        {/* Grid */}
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredCourses.map((c, i) => (
+            <CourseCard key={`${activeSem}-${i}`} course={c} onClick={() => setSelected(c)} />
+          ))}
+          {filteredCourses.length === 0 && (
+            <div className="col-span-full rounded-2xl border bg-white p-6 text-center text-slate-500">
+              No hay resultados para los filtros actuales.
+            </div>
+          )}
+        </section>
+
+        {/* Footer note */}
+        <p className="mt-6 text-xs text-slate-500">
+          Prototipo interactivo. La distribución por semestre/etiquetas es referencial y puede ajustarse.
+        </p>
+      </main>
+
+      {/* Modal */}
+      <Modal open={!!selected} onClose={() => setSelected(null)}>
+        {selected && (
+          <div>
+            <h3 className="text-lg font-bold">{selected.name}</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge className={AREA_BADGE[selected.area] || ""}>{selected.area}</Badge>
+              {(selected.tags || []).map((t) => (
+                <Badge key={t} className={TAG_COLORS[t] || ""}>{t}</Badge>
+              ))}
+              {selected.credits ? (
+                <Badge className="bg-gray-50 text-gray-700 border-gray-200">{selected.credits} créditos</Badge>
+              ) : null}
+            </div>
+            <p className="mt-3 text-sm text-slate-600">
+              Descripción editable. Puedes anotar objetivos, contenidos, requisitos o vínculos a programas.
+            </p>
+            <div className="mt-4 flex justify-end">
+              <button className="rounded-xl bg-slate-900 px-4 py-2 text-white" onClick={() => setSelected(null)}>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Minimal Tailwind base (for preview environments without Tailwind setup) */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; }
+        html, body, #root { height: 100%; }
+        body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+      `}</style>
+    </div>
+  );
+}
